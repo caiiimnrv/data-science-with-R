@@ -1,0 +1,5 @@
+Numeric_Column,Integer_Column,Complex_Column,Logical_Column,Character_Column
+3.14,1,1+2i,TRUE,apple
+2.71,2,2-3i,FALSE,banana
+-1.5,3,4+5i,TRUE,cherry
+100,10,4+5i,FALSE,date

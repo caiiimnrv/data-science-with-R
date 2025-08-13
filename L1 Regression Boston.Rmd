@@ -1,0 +1,86 @@
+---
+title: "L1 Regression Boston"
+author: "John Cairo Minerva"
+date: "March 29, 2025"
+output: html_notebook
+---
+
+Install and load the necessary packages
+```{r}
+library(MASS)
+library(glmnet)
+library(caret)
+```
+
+Load the data set
+```{r}
+data(Boston)
+View(Boston)
+```
+
+Get the summary of the data set
+```{r}
+summary(Boston)
+```
+
+View the structure of the data set
+```{r}
+str(Boston)
+```
+
+Check for missing values
+```{r}
+sum(is.na(Boston))
+```
+
+Split the data into training and testing sets
+```{r}
+set.seed(123) # For reproducibility
+trainIndex <- createDataPartition(Boston$medv, p = 0.8, list = FALSE) # Splitting the data into 80% training and 20% testing
+trainData <- Boston[trainIndex, ] # Training set
+testData <- Boston[-trainIndex, ] # Testing set
+```
+
+Set up the training control
+```{r}
+train_control <- trainControl(method = "cv", number = 5) # 5-fold cross-validation
+```
+
+Define the grid of hyperparameters
+```{r}
+tune_grid <- expand.grid(alpha = 1, # Lasso regression (alpha = 1) 
+                         lambda = seq(0.001, 0.1, by = 0.001)) 
+```
+
+Train the model with hyperparameter tuning + feature scaling
+```{r}
+set.seed(123) # For reproducibility
+model <- train(medv ~ ., data = trainData, method = "glmnet",
+               trControl = train_control, tuneGrid = tune_grid,
+               preProcess = c("center", "scale")) # Feature scaling
+model
+```
+
+Make predictions on the test set
+```{r}
+predictions <- predict(model, newdata = testData) 
+predictions
+```
+
+Calculate performance metrics
+```{r}
+metrics <- postResample(pred = predictions, obs = testData$medv) # Performance metrics
+metrics
+```
+
+Save the model
+```{r}
+saveRDS(model, file = "BostonMedvModel.rds")
+model <- readRDS("BostonMedvModel.rds")
+```
+
+Notes:
+- A lower RMSE means the model's predictions are closer to the actual values.
+- A lower MAE means better model accuracy.
+- A higher R-squared value indicates a better fit of the model to the data.
+- In conclusion, the L1 regression model with hyperparameter tuning and feature scaling performed well on the Boston housing data set.

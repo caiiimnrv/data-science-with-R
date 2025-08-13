@@ -1,0 +1,90 @@
+---
+title: "L2 Regression mtcars"
+author: "John Cairo Minerva"
+date: "March 25, 2025"
+output: html_notebook
+---
+
+L2 Regression mtcars
+Install and load the necessary packages
+```{r}
+library(glmnet)
+library(caret)
+```
+
+Load and view the data set
+```{r}
+data(mtcars)
+View(mtcars)
+```
+
+Get the summary of the data set
+```{r}
+summary(mtcars)
+```
+
+View the structure of the data set
+```{r}
+str(mtcars)
+```
+
+Check for missing values 
+```{r}
+sum(is.na(mtcars))
+```
+
+Split the data set into training and testing sets
+```{r}
+set.seed(123)  # For reproducibility
+trainIndex <- createDataPartition(mtcars$mpg, p =0.8, list = FALSE, times = 1) 
+trainData <- mtcars[trainIndex, ]
+testData <- mtcars[-trainIndex, ]
+```
+
+Set up the training control
+```{r}
+train_control <- trainControl(method = "cv", number = 5)
+```
+
+# Define the grid of hyperparameters
+```{r}
+tune_grid <- expand.grid(alpha = 0,  # Ridge regression (alpha = 0)
+                         lambda = seq(0.001, 0.1, by = 0.001))
+```
+
+Train the model with hyperparameter tuning + feature scaling
+```{r}
+set.seed(123)  # For reproducibility
+model <- train(mpg ~ ., data = trainData, method = "glmnet",
+               trControl = train_control, tuneGrid = tune_grid,
+               preProcess = c("center", "scale")) # Feature scaling
+model
+```
+
+Check the model's best hyperparameters
+```{r}
+model$bestTune
+```
+
+Make predictions on the test set
+```{r}
+predictions <- predict(model, newdata = testData)
+predictions
+```
+
+Calculate the performance metrics
+```{r}
+metrics <- postResample(pred = predictions, obs = testData$mpg)
+metrics
+```
+
+Save the model
+```{r}
+saveRDS(model, file = "mtcars_mpg_.rds")
+```
+
+Notes:
+- The L2 regression model was trained on the `mtcars` data set to predict the `mpg` variable.
+- A lower RMSE means the model’s predictions are closer to the actual values.
+- A lower MAE means better model accuracy.
+- In conclusion, the L2 regression model performed well on the `mtcars` data set.
